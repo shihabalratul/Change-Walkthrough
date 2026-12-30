@@ -10,6 +10,7 @@
   "keywords": ["code-review", "diff", "walkthrough", "pull-request", "ui"],
   "extensions": {
     "com.openai": {
+      "requires_local_executor": true,
       "interface": {
         "displayName": "Change walkthrough",
         "shortDescription": "Review a code change step by step, then commit it or ask for changes",

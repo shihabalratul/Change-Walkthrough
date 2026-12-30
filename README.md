@@ -1,4 +1,4 @@
-<img src="skills/change-walkthrough/assets/icon.svg" width="96" alt="">
+![Change walkthrough icon](docs/images/icon.svg)
 
 # Change walkthrough
 
@@ -24,7 +24,7 @@ It works with [Claude Code](#claude-code), [Codex](#codex), [OpenCode](#opencode
 
 The last step collects every problem that was found. Untick the ones you do not care about and send the rest to your agent.
 
-<img src="docs/images/fixes.png" width="600" alt="A list of fixes with tick boxes and a button that sends them to your agent">
+![A list of fixes with tick boxes and a button that sends them to your agent](docs/images/fixes.png)
 
 To try it yourself, download [walkthrough.html](examples/delivery-slots/walkthrough.html) and open it in a browser. For working commit buttons in a throwaway project, clone this repository and run `node examples/build.mjs --try`.
 
