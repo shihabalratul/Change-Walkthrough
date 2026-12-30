@@ -20,7 +20,8 @@
         "capabilities": ["Read", "Write"],
         "websiteURL": "https://github.com/shihabalratul/change-walkthrough",
         "defaultPrompt": ["Walk me through the changes on this branch."],
-        "brandColor": "#FFD84D",
+        "brandColor": "#D4002A",
+        "brandColorDark": "#FFD84D",
         "composerIcon": "./skills/change-walkthrough/assets/icon.png",
         "logo": "./skills/change-walkthrough/assets/icon.png"
       }
