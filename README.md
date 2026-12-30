@@ -30,14 +30,14 @@ To try it yourself, download [walkthrough.html](examples/delivery-slots/walkthro
 
 ## Set up
 
-Everything installs straight from this GitHub repository. It is not in the Claude or Codex plugin directory, so searching for it there will not find it.
+Everything installs straight from this GitHub repository. It is not in the Claude or Codex plugin directory, so searching for it there will not find it. Where a step below says "marketplace", it means this repository.
 
 You need Git and Node.js 18 or later. There is nothing else to install.
 
 | Agent | Install from GitHub |
 | --- | --- |
-| [Claude Code](#claude-code) | `/plugin install change-walkthrough --marketplace shihabalratul/change-walkthrough` |
-| [Codex](#codex) | Two `codex plugin` commands |
+| [Claude Code](#claude-code) | In the desktop app, add this repository on the **Plugins** page. In a terminal, one command |
+| [Codex](#codex) | Two commands in a terminal, also for the desktop app |
 | [Pi](#pi) | `pi install git:github.com/shihabalratul/change-walkthrough` |
 | [Gemini CLI](#gemini-cli) | One `gemini skills install` command |
 | [OpenCode](#opencode), [Cursor and Grok Build](#cursor-and-grok-build), [Copilot CLI](#github-copilot-cli), [DeepSeek Harness](#deepseek-harness) | [Copy the skill from GitHub](#copy-the-skill-from-github) |
@@ -47,32 +47,53 @@ Use one way per agent, or the skill may be listed twice.
 
 ### Claude Code
 
-In Claude Code 2.1.275 or later:
+#### In the desktop app
 
-```text
-/plugin install change-walkthrough --marketplace shihabalratul/change-walkthrough
+1. Click **Plugins** in the sidebar. If you see **Customize** instead, click that, then **Plugins**.
+2. Choose **Add**, then **Add marketplace**.
+3. Enter `shihabalratul/change-walkthrough`.
+4. Find Change walkthrough in the list and add it.
+5. Start a new session.
+
+Do not type the `/plugin` command into the app's chat. It opens the plugin browser, which will not find this plugin until you have added the repository.
+
+- **Update:** open the plugin on the **Plugins** page and check for updates
+- **Remove:** remove it on the same page
+
+#### In a terminal
+
+Run this in your normal shell, not inside Claude Code:
+
+```bash
+claude plugin install change-walkthrough --marketplace shihabalratul/change-walkthrough
 ```
 
-Or from your terminal:
+It needs Claude Code 2.1.292 or later. On an older version, run these two instead:
 
 ```bash
 claude plugin marketplace add shihabalratul/change-walkthrough
 claude plugin install change-walkthrough@change-walkthrough
 ```
 
-Start a new session. Ask for a walkthrough, or run `/change-walkthrough:change-walkthrough`.
+Start a new session. The desktop app's local sessions on the same computer will have it too, so you do not need to do both.
 
 - **Update:** `claude plugin marketplace update change-walkthrough`, then `claude plugin update change-walkthrough@change-walkthrough`
 - **Remove:** `claude plugin uninstall change-walkthrough@change-walkthrough`
 
+#### Use it
+
+Ask for a walkthrough, or run `/change-walkthrough:change-walkthrough`.
+
 ### Codex
+
+Run these in a terminal, not in the chat. This is also how you add it for Codex in the ChatGPT desktop app, where searching the **Plugins** tab will not find it by itself:
 
 ```bash
 codex plugin marketplace add shihabalratul/change-walkthrough
 codex plugin add change-walkthrough@change-walkthrough
 ```
 
-Restart Codex. Then type `$`, pick the change walkthrough skill, and say what to walk through. Name the skill like this rather than waiting for Codex to choose it: from version 0.176 Codex sees only the names of skills, not what they do.
+Restart Codex, or the desktop app. Then type `$`, pick the change walkthrough skill, and say what to walk through. Name the skill like this rather than waiting for Codex to choose it: from version 0.176 Codex sees only the names of skills, not what they do.
 
 **Let the page run outside the sandbox.** By default Codex's sandbox does not let a program open a port, even one only your computer can reach. The page needs one for its commit and change buttons. Add this to your request, and approve when Codex asks:
 
