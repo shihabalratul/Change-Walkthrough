@@ -1,0 +1,199 @@
+<img src="skills/change-walkthrough/assets/icon.svg" width="96" alt="">
+
+# Change walkthrough
+
+A skill for coding agents. It turns a code change into one simple page you can click through, so you can understand what your agent did without reading a raw diff.
+
+You see one step at a time: what is different now, a before and after of the UI, and the lines of code that did it. When you are happy you commit from the page. When you are not, you type what you want and your agent gets to work.
+
+It works with [Claude Code](#claude-code), [Codex](#codex), [OpenCode](#opencode), [Pi](#pi), [Cursor and Grok Build](#cursor-and-grok-build), [Gemini CLI](#gemini-cli), [GitHub Copilot CLI](#github-copilot-cli), [DeepSeek Harness](#deepseek-harness) and [other agents](#any-other-agent) that read `SKILL.md`.
+
+![A walkthrough page. The step "You can see every slot at once" shows a dropdown before and a set of buttons after, with a problem and commit buttons below.](docs/images/demo.png)
+
+## What is on the page
+
+- **Demo:** the UI before and after, side by side, as screenshots of your app, your live app, or a small rebuilt copy if you ask for one.
+- **Code:** the lines that matter, with why they changed and how they work. Browse all the files if you want more.
+- **Problems:** anything the change broke, in plain words.
+- **Commit:** commit one step, or everything. You can edit the message first.
+- **Ask for a change:** type what you want. Your agent gets it along with the step and the code it is about, and the page updates when it is done.
+
+| The code, with why and how | Ask for a change |
+| --- | --- |
+| ![The code view, with a short why and how beside the changed lines](docs/images/code.png) | ![A box on the page where you type what should change](docs/images/ask.png) |
+
+The last step collects every problem that was found. Untick the ones you do not care about and send the rest to your agent.
+
+<img src="docs/images/fixes.png" width="600" alt="A list of fixes with tick boxes and a button that sends them to your agent">
+
+To try it yourself, download [walkthrough.html](examples/delivery-slots/walkthrough.html) and open it in a browser. For working commit buttons in a throwaway project, clone this repository and run `node examples/build.mjs --try`.
+
+## Set up
+
+You need Git and Node.js 18 or later. There is nothing else to install.
+
+Pick your agent below. If you use several, [install for all of them at once](#several-agents-at-once). Use one way per agent, or the skill may be listed twice.
+
+### Claude Code
+
+In Claude Code 2.1.275 or later:
+
+```text
+/plugin install change-walkthrough --marketplace shihabalratul/change-walkthrough
+```
+
+Or from your terminal:
+
+```bash
+claude plugin marketplace add shihabalratul/change-walkthrough
+claude plugin install change-walkthrough@change-walkthrough
+```
+
+Start a new session. Ask for a walkthrough, or run `/change-walkthrough:change-walkthrough`.
+
+- **Update:** `claude plugin marketplace update change-walkthrough`, then `claude plugin update change-walkthrough@change-walkthrough`
+- **Remove:** `claude plugin uninstall change-walkthrough@change-walkthrough`
+
+### Codex
+
+```bash
+codex plugin marketplace add shihabalratul/change-walkthrough
+codex plugin add change-walkthrough@change-walkthrough
+```
+
+Restart Codex. Then type `$`, pick the change walkthrough skill, and say what to walk through. Name the skill like this rather than waiting for Codex to choose it: from version 0.176 Codex sees only the names of skills, not what they do.
+
+**Let the page run outside the sandbox.** By default Codex's sandbox does not let a program open a port, even one only your computer can reach. The page needs one for its commit and change buttons. Add this to your request, and approve when Codex asks:
+
+> Run the walkthrough's serve, wait, done and stop commands outside the sandbox.
+
+If you would rather not, you still get the page as a plain file. It has no commit buttons, and its change button copies your request for you to paste.
+
+- **Update:** `codex plugin marketplace upgrade change-walkthrough`, then run the `codex plugin add` line again
+- **Remove:** `codex plugin remove change-walkthrough@change-walkthrough`
+
+### OpenCode
+
+OpenCode reads skills from `~/.agents/skills`:
+
+```bash
+git clone https://github.com/shihabalratul/change-walkthrough.git
+mkdir -p ~/.agents/skills
+cp -R change-walkthrough/skills/change-walkthrough ~/.agents/skills/
+```
+
+For one project only, copy it to `.agents/skills` or `.opencode/skills` in that project. Restart OpenCode, then ask for a walkthrough.
+
+### Pi
+
+```bash
+pi install git:github.com/shihabalratul/change-walkthrough
+```
+
+Add `-l` to install it for the current project only. Then ask for a walkthrough, or run `/skill:change-walkthrough`.
+
+- **Update:** `pi update --extensions`
+- **Remove:** `pi remove git:github.com/shihabalratul/change-walkthrough`
+
+### Cursor and Grok Build
+
+Both read `~/.agents/skills`, so use the same commands as [OpenCode](#opencode). In Cursor's agent chat, type `/` and search for `change-walkthrough`, or just ask for a walkthrough.
+
+### Gemini CLI
+
+```bash
+gemini skills install https://github.com/shihabalratul/change-walkthrough.git --path skills/change-walkthrough
+```
+
+Check it with `/skills list`. Gemini asks you before it uses a skill.
+
+- **Remove:** `gemini skills uninstall change-walkthrough`
+
+### GitHub Copilot CLI
+
+Copilot reads `~/.agents/skills`, so use the same commands as [OpenCode](#opencode). For one project, `.github/skills` works too. In an open session, run `/skills reload`.
+
+### DeepSeek Harness
+
+It reads `~/.agents/skills`, and `.agents/skills` or `.dsh/skills` in a project. Use the same commands as [OpenCode](#opencode). DeepSeek Harness is a developer preview, so these places may change.
+
+### Several agents at once
+
+This copies the skill to `~/.agents/skills` and `~/.claude/skills`, which covers Claude Code, Codex, OpenCode, Pi, Cursor, Gemini CLI, Copilot CLI and DeepSeek Harness:
+
+```bash
+git clone https://github.com/shihabalratul/change-walkthrough.git
+cd change-walkthrough
+./install.sh             # for all your projects
+./install.sh ~/my-app    # or for one project
+```
+
+To update, run `git pull` and then `./install.sh` again. To remove it, delete the `change-walkthrough` folder from both places.
+
+If you have Node.js 22.20 or later, the [skills](https://github.com/vercel-labs/skills) installer also works. It asks which agents you want:
+
+```bash
+npx skills add shihabalratul/change-walkthrough
+```
+
+### Windows
+
+The plugin commands for Claude Code, Codex, Pi and Gemini CLI are the same. For the others, run this in PowerShell:
+
+```powershell
+git clone https://github.com/shihabalratul/change-walkthrough.git
+New-Item -ItemType Directory -Force "$HOME\.agents\skills" | Out-Null
+Copy-Item -Recurse -Force change-walkthrough\skills\change-walkthrough "$HOME\.agents\skills\"
+```
+
+### Any other agent
+
+If it supports `SKILL.md`, copy `skills/change-walkthrough` to where it looks for skills. If not, clone this repository and tell your agent:
+
+> Read `<path to the clone>/skills/change-walkthrough/SKILL.md` and follow it.
+
+## Use
+
+Ask your agent, in your project:
+
+> Walk me through the changes on this branch.
+
+It compares your files with the point where the branch left the main branch, and includes work you have not committed yet. To narrow it down, say so: "Walk me through only my uncommitted changes."
+
+The page contains your source code, so share it with care. Files that often hold secrets, such as `.env`, are left out of the page and of its commits.
+
+## How the buttons work
+
+A small helper runs on your computer while the page is open. Only your computer can reach it, and only with the page's private link. It stops by itself after two hours without use.
+
+- A commit is an ordinary git commit in your name. It is made only when you press the button, and nothing is pushed.
+- A step's commit holds only that step's lines. Your files and anything you staged stay as they are.
+- Your agent has to be waiting for requests, which it does after it opens the page. If it has stopped, tell it: "check the page".
+
+## If something goes wrong
+
+| What you see | What to do |
+| --- | --- |
+| The agent does not use the skill | Restart it, then name the skill: "Use the change-walkthrough skill" |
+| "The page could not start" | A sandbox is probably blocking it. Let the agent run the walkthrough commands outside it, as described for [Codex](#codex) |
+| The page has no commit buttons | It is the plain file version. Ask the agent to run the walkthrough's `serve` command |
+| "The page lost its connection" | The helper stopped. Ask the agent to start the page again |
+| "Cannot tell which branch this work started from" | Tell the agent what to compare with, such as `main` or `HEAD~3` |
+| "Nothing has changed" | The branch matches its base. Tell the agent which commit to compare with |
+
+## How it saves tokens
+
+The page is a fixed template and a script copies the code from git. The agent only writes the short notes, and shows your existing UI instead of writing a new one. It still has to read the change to explain it.
+
+## Work on the skill
+
+```bash
+npm test           # run the tests
+npm run example    # rebuild the example page
+```
+
+For a new version, change `version` in `package.json`, `plugin.json` and `.claude-plugin/plugin.json`. A test checks that they match.
+
+## License
+
+[MIT](LICENSE)

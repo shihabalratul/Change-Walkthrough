@@ -1,0 +1,27 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "change-walkthrough",
+  "version": "1.0.0",
+  "description": "Turns a code change into one simple page you can click through: a before and after demo, the real code with a short why and how, and buttons to commit or ask for changes.",
+  "author": { "name": "Shihab Al Ratul", "url": "https://github.com/shihabalratul" },
+  "homepage": "https://github.com/shihabalratul/change-walkthrough",
+  "repository": "https://github.com/shihabalratul/change-walkthrough",
+  "license": "MIT",
+  "keywords": ["code-review", "diff", "walkthrough", "pull-request", "ui"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Change walkthrough",
+        "shortDescription": "Review a code change step by step, then commit it or ask for changes",
+        "developerName": "Shihab Al Ratul",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"],
+        "websiteURL": "https://github.com/shihabalratul/change-walkthrough",
+        "defaultPrompt": ["Walk me through the changes on this branch."],
+        "brandColor": "#FFD84D",
+        "composerIcon": "./skills/change-walkthrough/assets/icon.png",
+        "logo": "./skills/change-walkthrough/assets/icon.png"
+      }
+    }
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "title": "Delivery slots are now buttons",
+  "note": "A made-up change, to show how the page works.",
+  "steps": [
+    {
+      "name": "Pick a slot",
+      "heading": "You can see every slot at once",
+      "text": "Before, times were hidden in a dropdown. Now each one is a button.",
+      "demo": {
+        "type": "html",
+        "before": "before.html",
+        "after": "after.html",
+        "mark": {
+          "before": "select",
+          "after": ".slots"
+        },
+        "play": [
+          {
+            "text": "Before: open the list, then pick a time.",
+            "before": [
+              {
+                "choose": "select",
+                "value": "10"
+              }
+            ]
+          },
+          {
+            "text": "After: one click.",
+            "after": [
+              {
+                "click": "[data-id='10']"
+              }
+            ]
+          }
+        ]
+      },
+      "changes": [
+        {
+          "file": "src/checkout/SlotPicker.tsx",
+          "block": 3,
+          "title": "The dropdown is now a set of buttons",
+          "why": "A dropdown hides the times and prices until you open it.",
+          "how": "The code goes through the slots and draws one button for each."
+        },
+        {
+          "file": "src/checkout/SlotPicker.tsx",
+          "block": 2,
+          "title": "The check for full slots was removed",
+          "how": "The old line checked the slot one last time before booking it."
+        }
+      ],
+      "problem": {
+        "title": "You can book a slot that is already full",
+        "text": "If your slot fills up while the page is open, Confirm still books it. The old page stopped you.",
+        "fix": "In src/checkout/SlotPicker.tsx, put back the slot.full check in confirm(), so a slot that filled up after it was picked cannot be booked.",
+        "play": [
+          {
+            "text": "You pick 16:00 to 18:00.",
+            "before": [
+              {
+                "choose": "select",
+                "value": "16"
+              }
+            ],
+            "after": [
+              {
+                "click": "[data-id='16']"
+              }
+            ]
+          },
+          {
+            "text": "Someone else takes the last place.",
+            "before": [
+              {
+                "call": "fillSlot",
+                "args": [
+                  "16"
+                ]
+              }
+            ],
+            "after": [
+              {
+                "call": "fillSlot",
+                "args": [
+                  "16"
+                ]
+              }
+            ]
+          },
+          {
+            "text": "You press Confirm. Before: stopped. After: booked anyway.",
+            "before": [
+              {
+                "click": ".go"
+              }
+            ],
+            "after": [
+              {
+                "click": ".go"
+              }
+            ]
+          }
+        ]
+      },
+      "also": [
+        {
+          "file": "src/checkout/SlotButton.tsx",
+          "block": 1
+        }
+      ]
+    },
+    {
+      "name": "Full slots",
+      "heading": "Full slots are greyed out",
+      "text": "Before, you only found out after pressing Confirm.",
+      "demo": {
+        "type": "html",
+        "before": "before.html",
+        "after": "after.html",
+        "mark": {
+          "before": "select",
+          "after": ".slots :disabled"
+        },
+        "play": [
+          {
+            "text": "Before: pick 12:00 to 14:00. No warning.",
+            "before": [
+              {
+                "choose": "select",
+                "value": "12"
+              }
+            ]
+          },
+          {
+            "text": "Press Confirm, and you get an error.",
+            "before": [
+              {
+                "click": ".go"
+              }
+            ]
+          },
+          {
+            "text": "After: you can see it is full straight away."
+          }
+        ]
+      },
+      "changes": [
+        {
+          "file": "src/checkout/SlotButton.tsx",
+          "block": 1,
+          "lines": [
+            8,
+            15
+          ],
+          "title": "Each button knows if its slot is full",
+          "why": "You should not be able to pick something you can't have.",
+          "how": "`disabled` switches the button off when the slot is full. The label then says \"Full\" in place of the price."
+        }
+      ]
+    },
+    {
+      "name": "Delivery price",
+      "heading": "The delivery price shows before you book",
+      "text": "Before, it was only added after you booked.",
+      "demo": {
+        "type": "html",
+        "before": "before.html",
+        "after": "after.html",
+        "mark": {
+          "before": "dl",
+          "after": "dl"
+        },
+        "play": [
+          {
+            "text": "Before: pick a slot. No delivery price.",
+            "before": [
+              {
+                "choose": "select",
+                "value": "10"
+              }
+            ]
+          },
+          {
+            "text": "Book it, and £3.50 is added.",
+            "before": [
+              {
+                "click": ".go"
+              }
+            ]
+          },
+          {
+            "text": "After: you see £3.50 as soon as you pick.",
+            "after": [
+              {
+                "click": "[data-id='10']"
+              }
+            ]
+          }
+        ]
+      },
+      "changes": [
+        {
+          "file": "src/checkout/OrderSummary.tsx",
+          "block": 3,
+          "title": "The total uses the slot you picked",
+          "why": "People should know the full price before they book.",
+          "how": "`booked` became `slot`. So these rows no longer wait for the booking."
+        },
+        {
+          "file": "src/checkout/CheckoutPage.tsx",
+          "block": 1,
+          "title": "The page passes that slot along",
+          "why": "The summary can only show a slot it has been given.",
+          "how": "The page already remembers your pick. Now it hands it to the summary."
+        }
+      ],
+      "problem": {
+        "title": "A free slot says £0.00",
+        "text": "The button says \"Free\", but the total says \"£0.00\". They should match.",
+        "fix": "In src/checkout/OrderSummary.tsx, show \"Free\" when delivery costs nothing. Use feeLabel, like the button does.",
+        "play": [
+          {
+            "text": "Pick the free slot, then compare the button with the total.",
+            "after": [
+              {
+                "click": "[data-id='18']"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "fixes": [
+    {
+      "title": "There are no tests",
+      "fix": "Add tests for full slots and for the total price."
+    }
+  ],
+  "related": [
+    "src/checkout/slots.ts",
+    "src/checkout/api.ts",
+    "src/lib/money.ts"
+  ],
+  "names": {
+    "CheckoutPage": "The checkout page. Everything else here sits inside it.",
+    "SlotPicker": "Shows the slots and the Confirm button.",
+    "SlotButton": "One slot as a button: time, fee, or \"Full\".",
+    "OrderSummary": "Basket, delivery fee and total.",
+    "Slot": "What a slot is made of: its time, its fee, and whether it is full.",
+    "useSlots": "Gives the page the latest slots, refreshed every 30 seconds.",
+    "book": "Sends the booking to the server. Returns true if it worked.",
+    "money": "Turns 3.5 into \"£3.50\".",
+    "feeLabel": "Like money, but shows \"Free\" for 0."
+  }
+}

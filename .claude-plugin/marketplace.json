@@ -1,0 +1,12 @@
+{
+  "name": "change-walkthrough",
+  "description": "Walk through a code change, one step at a time.",
+  "owner": { "name": "Shihab Al Ratul", "url": "https://github.com/shihabalratul" },
+  "plugins": [
+    {
+      "name": "change-walkthrough",
+      "source": "./",
+      "description": "Turns a code change into one simple page you can click through, step by step."
+    }
+  ]
+}

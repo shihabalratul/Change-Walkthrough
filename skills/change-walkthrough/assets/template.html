@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>{{TITLE}}</title>
+<link rel="icon" href="{{ICON}}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f3f3f3);--mute:light-dark(#5c5c5c,#a9a9a9);--line:light-dark(#d9d9d9,#343434);--soft:light-dark(#f3f3f3,#1b1b1b);--red:light-dark(#d4002a,#ff5470);--amber:light-dark(#8a5a00,#f0b84a);--add:light-dark(#e2f5e6,#12301b);--del:light-dark(#fde6e8,#3a161b);--stage:light-dark(#ffd84d,#5b4a0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+h1,h2,h3,p{margin:0}h1{font:800 clamp(30px,4.6vw,46px)/1.05 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em}
+h2{font:800 clamp(23px,3vw,30px)/1.12 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em}h3{font-size:17px}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+code{font:.9em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.btn{min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:none;font-weight:600}.pri{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.35;cursor:default}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{border-top:8px solid var(--ink);padding:26px 0 22px}h1{margin-bottom:8px}.sub{color:var(--mute)}
+#tabs{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px}
+#tabs button{border:0;border-top:5px solid var(--line);background:none;padding:9px 0;min-height:48px;text-align:left;font-size:15px;color:var(--mute);line-height:1.25}
+#tabs button[aria-current]{border-color:var(--red);color:var(--ink);font-weight:600}
+#intro{padding-block:30px 22px;display:grid;gap:8px}#intro p{font-size:18px;max-width:60ch}
+.seg{display:flex;border:1.5px solid var(--ink);justify-self:start;margin-top:12px}.seg button{border:0;background:none;min-height:44px;padding:0 20px;font-weight:600}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+
+#stage{background:var(--stage);padding:26px 0}
+#demos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px}
+#demos>section{display:grid;gap:8px;grid-template-rows:auto 1fr}#demos h3{font-weight:800}
+.app{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 0 #0003;position:relative;align-self:start}.app iframe{display:block;width:100%;height:320px;border:0}.app img{display:block;width:100%;height:auto}.app i{position:absolute;border:3px solid #d4002a;border-radius:8px;pointer-events:none}
+.kind{font-size:14px;margin-top:12px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:20px;min-height:48px}#cap{font-weight:600}
+
+#code{display:grid;gap:34px}.chg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:14px 32px;align-items:start;border-top:1.5px solid var(--ink);padding-top:18px}
+.chg h3{font-size:20px;line-height:1.25;margin-bottom:10px}.chg p+p{margin-top:8px}.fn{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mute);margin-bottom:6px}
+@media(max-width:800px){.chg{grid-template-columns:minmax(0,1fr)}}
+.code{overflow:auto;max-height:640px;border:1px solid var(--line);font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;position:relative}.code>div{min-width:max-content;padding-block:6px}
+.l{display:grid;grid-template-columns:44px 1fr;white-space:pre;padding-right:14px}.l i{font-style:normal;color:var(--mute);text-align:right;padding-right:12px}.p{background:var(--add)}.m{background:var(--del)}.at{box-shadow:inset 5px 0 var(--red)}
+.sy{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline dotted var(--mute);text-underline-offset:4px}.sy:hover,.sy.on{background:var(--ink);color:var(--bg)}
+.k{color:light-dark(#7a1fa2,#d9a0f2)}.s{color:light-dark(#0a5a8a,#8ecbf0)}.c{color:var(--mute)}
+#files{border-top:1.5px solid var(--ink);padding-top:18px;display:grid;gap:14px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between}.row label{font-weight:600;display:grid;gap:4px;flex:1 1 260px;max-width:420px}
+.row select{min-height:46px;font:16px "Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);padding:0 10px;width:100%}.row .seg{margin:0}
+#sym{background:var(--soft);padding:14px 16px;display:grid;gap:8px}#sym div{display:flex;flex-wrap:wrap;gap:8px}#sym button{min-height:44px;border:1.5px solid var(--mute);background:var(--bg);padding:4px 12px;font-size:15px}
+main{padding-block:30px 44px;display:grid;gap:30px}
+#prob{border-left:0;background:var(--soft);padding:18px 20px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}#prob div{flex:1 1 320px}#prob h3{color:var(--red);font-size:18px}
+#fix{display:grid;gap:14px;max-width:720px}#fix label.t{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}#fix input{width:22px;height:22px;flex:none;accent-color:#d4002a}
+textarea{width:100%;min-height:80px;padding:12px;border:1.5px solid var(--mute);background:var(--bg);font-size:16px}
+.nav{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:20px}
+#copied{white-space:pre-wrap}
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}.top>div{flex:1 1 300px}
+#act{display:grid;gap:14px}.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.acts p{font-weight:600}
+.panel{border:1.5px solid var(--ink);padding:18px 20px;display:grid;gap:12px}.panel label{font-weight:600;display:grid;gap:6px}.panel input{font:inherit;font-size:16px;min-height:46px;padding:0 12px;color:var(--ink);background:var(--bg);border:1.5px solid var(--mute);width:100%}.panel label textarea{font-weight:400}.panel small{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.say{white-space:pre-wrap;overflow-wrap:anywhere}.bad{color:var(--red);font-weight:600}#topmsg:not(:empty){margin-bottom:20px}
+</style></head><body>
+<header><div class="w top"><div><h1>{{TITLE}}</h1><p class="sub" id="note-top"></p></div><button class="btn" id="all" hidden>Commit all</button></div></header>
+<div class="w" id="topmsg"></div>
+<nav class="w" aria-label="Steps"><div id="tabs"></div></nav>
+<div class="w" id="intro"></div>
+<div id="stage"><div class="w"><div id="demos"><section><h3>Before</h3><div class="app" id="before"></div></section><section><h3>After</h3><div class="app" id="after"></div></section></div>
+<div class="bar" id="bar"><button class="btn pri" id="play">Play this step</button><p id="cap" aria-live="polite"></p></div><p class="kind" id="kind"></p></div></div>
+<main class="w"><div id="code"></div><div id="prob"></div><div id="act"></div>
+<div id="fix"><h2>Fixes to send back</h2><p>Untick any you don't want.</p><div id="list"></div><label for="note" style="font-weight:600">Anything else?</label><textarea id="note"></textarea><div><button class="btn pri" id="copy">Copy for your agent</button></div><p id="copied" aria-live="polite"></p></div>
+<div class="nav"><button class="btn" id="prev">Back</button><button class="btn pri" id="next">Next</button></div></main>
+<script type="application/json" id="data">{{DATA}}</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=i=>document.getElementById(i),raw=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),esc=s=>raw(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const N=D.steps.length,FIX=D.fixes.length?1:0,TABS=[...D.steps.map(s=>s.name),...(FIX?['Fixes']:[])];
+let S={s:0,v:'demo',off:[],note:''},run=0,frames={};
+const L={};for(const f in D.files){let o=1,w=1;L[f]=D.files[f].map(t=>{const c=t[0];return{c,t:t.slice(1),o:c=='+'?0:o++,w:c=='-'?0:w++}})}
+const F=Object.keys(L),chg=f=>L[f].some(l=>l.c!=' ');
+
+/* Demos. Clickable ones run in sealed frames and take actions by message. */
+const RUNNER=`<script>{const q=s=>document.querySelector(s);let m='';
+const paint=()=>{document.querySelectorAll('[data-walk-mark]').forEach(e=>{e.style.outline=e.style.outlineOffset='';e.removeAttribute('data-walk-mark')});const e=m&&q(m);if(e){e.dataset.walkMark='';e.style.outline='3px solid #d4002a';e.style.outlineOffset='4px'}};
+const size=()=>{const b=document.body;if(!b)return;const c=getComputedStyle(b);parent.postMessage({walkHeight:Math.ceil(b.getBoundingClientRect().height+parseFloat(c.marginTop)+parseFloat(c.marginBottom))},'*')};
+addEventListener('message',e=>{if(e.source!==parent||!e.data||!e.data.walk)return;if('mark' in e.data)m=e.data.mark;for(const a of e.data.act||[]){try{if(a.call)window[a.call](...(a.args||[]));else{const el=q(a.click||a.choose||a.type);if(a.click)el.click();else{el.value=a.value;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}}}catch(x){console.error('Walkthrough action failed',a,x);parent.postMessage({walkError:JSON.stringify(a)},'*')}}setTimeout(()=>{paint();size()},30)});
+addEventListener('load',()=>{new ResizeObserver(size).observe(document.body);new MutationObserver(()=>{if(m&&!q('[data-walk-mark]'))paint()}).observe(document.body,{childList:true,subtree:true});size();parent.postMessage({walkReady:1},'*')});addEventListener('pointerdown',()=>parent.postMessage({walkTouch:1},'*'))}<\/script>`;
+const send=(k,m)=>frames[k]?.contentWindow?.postMessage({walk:1,...m},'*');
+function frame(k,d){return new Promise(done=>{const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.title=(k=='before'?'Before':'After')+', clickable demo';const t=setTimeout(done,3000);f.ready=()=>{clearTimeout(t);send(k,{mark:d.mark[k]||''});done()};if(frames[k])f.style.height=frames[k].style.height;frames[k]=f;const h=D.assets[d[k]],c=h.replace(/^\s*<!doctype[^>]*>/i,'');f.srcdoc='<!doctype html>'+RUNNER+c;$(k).replaceChildren(f)})}
+addEventListener('message',e=>{for(const k in frames)if(e.source===frames[k].contentWindow){const m=e.data||{};if(m.walkHeight)frames[k].style.height=Math.min(1400,m.walkHeight)+'px';if(m.walkReady)frames[k].ready();if(m.walkTouch)stop();if(m.walkError)$('cap').textContent='This demo could not do: '+m.walkError}});
+const load=d=>Promise.all(['before','after'].map(k=>frame(k,d)));
+const HINT='Or click around in both.',wait=n=>new Promise(r=>setTimeout(r,n));
+function stop(){run++;$('play').disabled=false;$('cap').textContent=HINT}
+async function play(seq){const me=++run;$('play').disabled=true;$('cap').textContent='';await load(D.steps[S.s].demo);if(me!=run)return;
+ for(const p of seq){$('cap').textContent=p.text;send('before',{act:p.before});send('after',{act:p.after});await wait(Math.max(2400,p.text.length*55));if(me!=run)return}$('play').disabled=false}
+function demos(d){if(d.type=='html'){load(d);return}frames={};if(d.type=='live'){for(const k of['before','after']){const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-modals');f.title=k=='before'?'Before, live app':'After, live app';f.style.height=d.height+'px';f.src=d[k];$(k).replaceChildren(f)}return}for(const k of['before','after']){const m=d.mark[k];$(k).innerHTML=`<img alt="${k=='before'?'Before':'After'} the change" src="${D.assets[d[k]]}">`+(m?`<i style="left:${m[0]}%;top:${m[1]}%;width:${m[2]}%;height:${m[3]}%"></i>`:'')}}
+
+/* Code */
+let C={};const names=Object.keys(D.names).sort((a,b)=>b.length-a.length);
+const TK=new RegExp('((?:^|\\s)(?://|#(?=\\s)|--(?=\\s)).*$|/\\*.*?\\*/|<!--.*?-->)|("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'|`(?:[^`\\\\]|\\\\.)*`)|(?<![\\p{L}\\p{N}_$])(?:('+(names.map(n=>n.replace(/\$/g,'\\$')).join('|')||'(?!)')+')|(import|from|export|default|function|return|const|let|var|type|interface|class|extends|async|await|if|else|elif|for|while|in|of|new|def|fn|func|pub|struct|enum|match|switch|case|try|catch|except|finally|throw|raise|with|as|null|None|nil|true|false|True|False))(?![\\p{L}\\p{N}_$])','gu');
+const paint=(t,lk)=>{let h='',i=0;for(const m of t.matchAll(TK)){h+=raw(t.slice(i,m.index));const x=raw(m[0]);h+=m[1]?`<span class="c">${x}</span>`:m[2]?`<span class="s">${x}</span>`:m[4]?`<span class="k">${x}</span>`:lk?`<button class="sy ${C.sym==m[3]?'on':''}" data-y="${x}">${x}</button>`:x;i=m.index+m[0].length}return h+raw(t.slice(i))};
+const ln=(l,lk,old,at)=>`<div class="l ${old?'':l.c=='+'?'p':l.c=='-'?'m':''} ${at?'at':''}"><i>${old?l.o:l.w||l.o}</i><span>${old?'':l.c+' '}${paint(l.t,lk)}</span></div>`;
+const box=h=>`<div class="code" tabindex="0" role="region" aria-label="Code"><div>${h}</div></div>`;
+const change=c=>{const a=c.rows.map(i=>L[c.file][i]),d=Math.min(...a.filter(l=>l.t.trim()).map(l=>l.t.search(/\S/)));return`<section class="chg"><div><h3>${esc(c.title)}</h3><p><b>Why:</b> ${c.why?esc(c.why):'The reason was not stated.'}</p><p><b>How:</b> ${esc(c.how)}</p></div><div><p class="fn">${raw(c.file)}</p>${box(a.map(l=>ln({...l,t:isFinite(d)?l.t.slice(d):l.t})).join(''))}</div></section>`};
+const isImport=t=>/^\s*(import|from|use|require|#include)\b/.test(t);
+const isDef=(t,y)=>new RegExp('(function|class|type|interface|const|let|var|def|fn|func|struct|enum)\\s+'+y.replace(/\$/g,'\\$')+'(?![\\p{L}\\p{N}_$])','u').test(t);
+const uses=y=>{const out=[];for(const f in L)L[f].forEach((l,i)=>{if(l.c!='-'&&!isImport(l.t)&&[...l.t.matchAll(TK)].some(m=>m[3]==y))out.push({f,i,d:isDef(l.t,y),n:l.w})});return out.sort((x,y)=>y.d-x.d).slice(0,12)};
+function files(){const e=$('files');if(!C.open){e.innerHTML='<div><button class="btn" id="of">Browse all the files</button></div>';$('of').onclick=()=>{C.open=1;files()};return}
+ const ch=chg(C.f),opt=q=>F.filter(f=>chg(f)==q).map(f=>`<option value="${raw(f)}" ${f==C.f?'selected':''}>${raw(f)}</option>`).join(''),un=opt(false);
+ const rest=D.rest.length?`<p>Smaller changes with no note: ${D.rest.map(r=>`<code>${raw(r.file)}</code> (${r.count})`).join(', ')}.</p>`:'',sk=D.skipped.length?`<p>Changed but not shown: ${D.skipped.map(f=>`<code>${raw(f)}</code>`).join(', ')}.</p>`:'';
+ e.innerHTML=`<div class="row"><label for="fsel">File<select id="fsel"><optgroup label="Changed">${opt(true)}</optgroup>${un?`<optgroup label="Not changed">${un}</optgroup>`:''}</select></label>${ch?`<div class="seg">${['After','Before'].map((t,i)=>`<button data-o="${i}" aria-pressed="${C.old==i}">${t}</button>`).join('')}</div>`:''}</div>${names.length?'<p>Click an underlined name to see what it does.</p>':''}`+(C.sym?`<div id="sym"><p><b>${raw(C.sym)}</b>: ${esc(D.names[C.sym])}</p><div>${uses(C.sym).map(u=>`<button data-g="${u.i}" data-gf="${raw(u.f)}">${u.d?'Written in':'Used in'} ${raw(u.f.split('/').pop())}, line ${u.n}</button>`).join('')}</div></div>`:'')+box(L[C.f].map((l,i)=>C.old&&l.c=='+'?'':ln(l,1,C.old,i==C.at)).join('')||'<div class="l"><i></i><span>This file is new.</span></div>')+rest+sk;
+ const on=(q,fn)=>e.querySelectorAll(q).forEach(x=>x.onclick=()=>fn(x.dataset)),pane=()=>e.querySelector('.code');
+ $('fsel').onchange=x=>{C={...C,f:x.target.value,old:0,sym:'',at:-1};files()};
+ on('[data-o]',d=>{C.old=+d.o;C.at=-1;files()});
+ on('[data-y]',d=>{const t=pane().scrollTop;C.sym=C.sym==d.y?'':d.y;files();pane().scrollTop=t});
+ on('[data-g]',d=>{C={...C,f:d.gf,at:+d.g,old:0};files();pane().scrollTop=e.querySelector('.at').offsetTop-120})}
+
+/* Page */
+function draw(){const t=D.steps[S.s],last=S.s==N,both=t&&t.demo&&t.changes.length,cv=t&&(!t.demo||(S.v=='code'&&t.changes.length));
+ $('tabs').style.setProperty('--n',TABS.length);
+ $('tabs').innerHTML=TABS.map((x,i)=>`<button data-i="${i}" ${i==S.s?'aria-current="step"':''}>${raw(x)}</button>`).join('');
+ $('tabs').querySelectorAll('button').forEach(e=>e.onclick=()=>go(+e.dataset.i));
+ $('intro').hidden=last;$('stage').hidden=last||cv;$('code').hidden=last||!cv;$('prob').hidden=last||!t.problem;$('act').hidden=last;$('fix').hidden=!last;$('prev').disabled=!S.s;$('next').hidden=S.s==TABS.length-1;
+ $('next').textContent='Next: '+(TABS[S.s+1]||'').toLowerCase();if(last)return;
+ $('intro').innerHTML=`<h2>${esc(t.heading)}</h2><p>${esc(t.text)}</p>`+(both?`<div class="seg" role="group" aria-label="Show">${[['demo','Demo'],['code','Code']].map(([k,n])=>`<button data-v="${k}" aria-pressed="${(cv?'code':'demo')==k}">${n}</button>`).join('')}</div>`:'');
+ $('intro').querySelectorAll('[data-v]').forEach(e=>e.onclick=()=>{stop();S.v=e.dataset.v;keep();draw()});
+ if(t.problem){const p=t.problem;$('prob').innerHTML=`<div><h3>Problem: ${esc(p.title)}</h3><p>${esc(p.text)}</p></div>`+(p.play.length?'<button class="btn" id="see">Watch it happen</button>':'');if(p.play.length)$('see').onclick=()=>{S.v='demo';draw();$('stage').scrollIntoView({block:'start'});play(p.play)}}
+ if(cv){$('code').innerHTML=t.changes.map(change).join('')+'<div id="files"></div>';files()}
+ else{$('kind').hidden=t.demo.type=='images';$('kind').innerHTML=t.demo.type=='live'?`This is your real app. If a side is blank, start it again: ${raw(t.demo.before)} and ${raw(t.demo.after)}`:'These are small rebuilt copies, not the real app.';$('bar').hidden=!t.demo.play.length&&!(t.problem&&t.problem.play.length);$('play').hidden=!t.demo.play.length;demos(t.demo)}}
+function go(i){stop();S.s=i;const t=D.steps[i];C={f:t&&t.changes[0]?t.changes[0].file:F[0],old:0,sym:'',at:-1,open:0};if(P&&P.kind!='all')P=null;keep();draw();acts();$('tabs').scrollIntoView({block:'nearest'})}
+$('note-top').textContent=D.note;$('note-top').hidden=!D.note;
+$('list').innerHTML=D.fixes.map((f,i)=>`<label class="t"><input type="checkbox" id="fx${i}" checked><span>${esc(f.title)}</span></label>`).join('');
+$('play').onclick=()=>play(D.steps[S.s].demo.play);$('prev').onclick=()=>go(S.s-1);$('next').onclick=()=>go(S.s+1);
+$('copy').textContent=D.live?'Send to your agent':'Copy for your agent';
+$('copy').onclick=async()=>{const n=$('note').value.trim(),a=[...D.fixes.filter((_,i)=>$('fx'+i).checked).map(f=>f.fix),...(n?[n]:[])];if(!a.length){$('copied').textContent='Nothing is ticked.';return}const t='Please make these fixes:\n'+a.map(x=>'- '+x).join('\n');if(D.live){const r=await post('change',{step:null,message:t});$('copied').textContent=r.error||'Sent.';if(!r.error)$('note').value='';poll();return}try{await navigator.clipboard.writeText(t);$('copied').textContent='Copied. Paste it into your coding agent.'}catch{$('copied').textContent=t}};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/TEXTAREA|SELECT|INPUT/.test(e.target.tagName)||e.target.closest?.('.code'))return;if(e.key=='ArrowRight'&&S.s<TABS.length-1)go(S.s+1);if(e.key=='ArrowLeft'&&S.s)go(S.s-1)});
+/* Commit and change. The helper on this computer does the work; a saved page can only copy a request. */
+const KEY='walkthrough:'+location.pathname,keep=()=>{try{sessionStorage.setItem(KEY,JSON.stringify({s:S.s,v:S.v}))}catch{}};
+const post=(what,body)=>fetch(what,{method:'POST',body:JSON.stringify(body)}).then(r=>r.json()).catch(()=>({error:'The page lost its connection. Ask your agent to start it again.'}));
+let W=null,P=null,busy=false,stamp='',gone=false,shown='';
+const step=()=>D.steps[S.s],openReq=()=>W&&W.requests.find(r=>!r.done),lastReq=()=>W&&[...W.requests].reverse().find(r=>r.step===(S.s<N?S.s:null));
+const typing=()=>P||$('note').value.trim();
+const some=a=>a.length>6?a.slice(0,6).join(', ')+' and '+(a.length-6)+' more':a.join(', ');
+function panel(){if(!P)return'';if(P.kind=='change')return`<form class="panel" id="pf"><label for="pt">What should change?<textarea id="pt" placeholder="For example: make the buttons bigger"></textarea></label><div class="acts"><button class="btn pri">${D.live?'Send':'Copy request'}</button><button class="btn" type="button" id="px">Cancel</button></div><p class="bad say" id="pe" role="alert"></p></form>`;
+ const all=P.kind=='all',f=all?W.all:W.steps[S.s].files,bugs=(all?D.steps:[step()]).filter(s=>s.problem).length;
+ return`<form class="panel" id="pf"><label for="pt">Commit message<input id="pt" autocomplete="off"></label><small>Goes to ${raw(W.branch)}. ${f.length} ${f.length==1?'file':'files'}: ${raw(some(f))}${all&&W.secret.length?'. Left out, may hold secrets: '+raw(some(W.secret)):''}</small>${bugs?`<p>${all?`${bugs} ${bugs==1?'problem was':'problems were'} found in these changes.`:'A problem was found in this change.'} You can still commit.</p>`:''}<div class="acts"><button class="btn pri">Commit</button><button class="btn" type="button" id="px">Cancel</button></div><p class="bad say" id="pe" role="alert"></p></form>`}
+function ask(kind){P={kind};shown='';acts();const i=$('pt');i.value=kind=='all'?D.title:kind=='commit'?(step().commit||step().heading).replace(/`/g,''):'';i.focus();$('pf').scrollIntoView({block:'nearest'})}
+function acts(){const w=W&&W.steps[S.s],o=openReq(),l=lastReq(),can=D.live&&w&&!o&&!gone;
+ const msg=gone?'<p class="bad">The page lost its connection. Ask your agent to start it again.</p>':W&&W.error?'<p class="bad">The code changed, so this page needs an update.</p>':o?`<p>${o.taken&&!W.listening?'Your agent is working on your change.':W.listening?'Sending to your agent.':'Sent. If nothing happens, tell your agent to check the page.'}</p>`:l&&l.note?`<p>Changed: ${raw(l.note)}</p>`:'';
+ const html=JSON.stringify([S.s,P,w,!!o,o&&o.taken,msg,gone]);if(html==shown)return;
+ if(P&&P.kind!='change'&&(o||gone||!W))P=null;
+ const old=$('pt')&&P?$('pt').value:null;
+ $('all').hidden=!D.live;$('all').disabled=!W||!W.left||!!o||gone;$('all').textContent=W&&!W.left?'All committed':'Commit all';
+ const here=!P||P.kind=='all'?'':panel();
+ $('topmsg').innerHTML=(P&&P.kind=='all'?panel():'')+(S.s==N&&msg?msg:'');
+ $('act').innerHTML=S.s==N?'':`<div class="acts">${D.live?`<button class="btn pri" id="cm" ${can&&w.files.length?'':'disabled'}>${w&&!w.files.length?(w.commit?'Committed '+raw(w.commit):'Already committed'):'Commit this change'}</button>`:''}<button class="btn" id="ch" ${o||gone?'disabled':''}>Ask for a change</button>${msg}</div>`+here;
+ if($('cm'))$('cm').onclick=()=>ask('commit');if($('ch'))$('ch').onclick=()=>ask('change');
+ if($('pf')){if(old!==null)$('pt').value=old;$('px').onclick=()=>{P=null;acts()};$('pf').onsubmit=submit}
+ shown=JSON.stringify([S.s,P,w,!!o,o&&o.taken,msg,gone])}
+async function submit(e){e.preventDefault();if(busy)return;const text=$('pt').value.trim(),k=P.kind;if(!text){$('pe').textContent=k=='change'?'Write what you want changed.':'Write a short commit message.';return}
+ if(!D.live){const s=step(),m=`Please make this change to the step "${s.heading}"${s.changes.length?' ('+[...new Set(s.changes.map(c=>c.file))].join(', ')+')':''}:\n${text}`;try{await navigator.clipboard.writeText(m);$('pe').textContent='Copied. Paste it into your coding agent.'}catch{$('pe').textContent=m}return}
+ busy=true;$('pf').querySelector('.pri').disabled=true;const r=k=='change'?await post('change',{step:S.s,message:text,showing:S.v}):await post('commit',{step:k=='all'?null:S.s,message:text,stamp});busy=false;
+ if(r.error){$('pe').textContent=r.error;$('pf').querySelector('.pri').disabled=false;return}P=null;await poll()}
+async function poll(){let r;try{r=await(await fetch('state')).json()}catch{r=null}
+ if(!r||!r.steps){gone=true;acts();return}gone=false;W=r;if(!stamp)stamp=r.stamp;
+ if(r.stamp!=stamp&&!r.requests.some(q=>!q.done)&&!r.error){if(!typing()){location.reload();return}if(!$('rl')){const b=document.createElement('p');b.innerHTML='This page has a newer version. <button class="btn" id="rl">Show it</button>';$('topmsg').after(b);b.className='w';b.style.marginBottom='20px';$('rl').onclick=()=>location.reload()}}
+ acts()}
+$('all').onclick=()=>{ask('all')};
+let from=0;if(D.live){try{const k=JSON.parse(sessionStorage.getItem(KEY));if(k&&k.s<TABS.length){from=k.s;S.v=k.v}}catch{}poll();setInterval(()=>{if(!busy&&!document.hidden)poll()},2500);document.addEventListener('visibilitychange',()=>document.hidden||poll())}
+go(from);
+}
+</script></body></html>

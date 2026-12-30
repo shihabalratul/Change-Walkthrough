@@ -1,0 +1,6 @@
+interface:
+  display_name: "Change walkthrough"
+  short_description: "Review a code change step by step, then commit it or ask for changes"
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.png"
+  brand_color: "#FFD84D"

@@ -1,0 +1,19 @@
+{
+  "name": "change-walkthrough",
+  "version": "1.0.0",
+  "description": "A skill for coding agents that turns a code change into one simple page you can click through.",
+  "keywords": ["agent-skills", "skill", "pi-package", "code-review", "diff", "walkthrough"],
+  "homepage": "https://github.com/shihabalratul/change-walkthrough",
+  "repository": { "type": "git", "url": "git+https://github.com/shihabalratul/change-walkthrough.git" },
+  "bugs": "https://github.com/shihabalratul/change-walkthrough/issues",
+  "license": "MIT",
+  "author": "Shihab Al Ratul (https://github.com/shihabalratul)",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "files": ["skills", "install.sh"],
+  "scripts": {
+    "test": "node --test tests/package.test.mjs tests/server.test.mjs tests/walkthrough.test.mjs",
+    "example": "node examples/build.mjs"
+  },
+  "pi": { "skills": ["./skills"] }
+}
