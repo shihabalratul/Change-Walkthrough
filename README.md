@@ -30,9 +30,20 @@ To try it yourself, download [walkthrough.html](examples/delivery-slots/walkthro
 
 ## Set up
 
+Everything installs straight from this GitHub repository. It is not in the Claude or Codex plugin directory, so searching for it there will not find it.
+
 You need Git and Node.js 18 or later. There is nothing else to install.
 
-Pick your agent below. If you use several, [install for all of them at once](#several-agents-at-once). Use one way per agent, or the skill may be listed twice.
+| Agent | Install from GitHub |
+| --- | --- |
+| [Claude Code](#claude-code) | `/plugin install change-walkthrough --marketplace shihabalratul/change-walkthrough` |
+| [Codex](#codex) | Two `codex plugin` commands |
+| [Pi](#pi) | `pi install git:github.com/shihabalratul/change-walkthrough` |
+| [Gemini CLI](#gemini-cli) | One `gemini skills install` command |
+| [OpenCode](#opencode), [Cursor and Grok Build](#cursor-and-grok-build), [Copilot CLI](#github-copilot-cli), [DeepSeek Harness](#deepseek-harness) | [Copy the skill from GitHub](#copy-the-skill-from-github) |
+| Several of these | [Install for all of them at once](#several-agents-at-once) |
+
+Use one way per agent, or the skill may be listed twice.
 
 ### Claude Code
 
@@ -72,18 +83,6 @@ If you would rather not, you still get the page as a plain file. It has no commi
 - **Update:** `codex plugin marketplace upgrade change-walkthrough`, then run the `codex plugin add` line again
 - **Remove:** `codex plugin remove change-walkthrough@change-walkthrough`
 
-### OpenCode
-
-OpenCode reads skills from `~/.agents/skills`:
-
-```bash
-git clone https://github.com/shihabalratul/change-walkthrough.git
-mkdir -p ~/.agents/skills
-cp -R change-walkthrough/skills/change-walkthrough ~/.agents/skills/
-```
-
-For one project only, copy it to `.agents/skills` or `.opencode/skills` in that project. Restart OpenCode, then ask for a walkthrough.
-
 ### Pi
 
 ```bash
@@ -95,10 +94,6 @@ Add `-l` to install it for the current project only. Then ask for a walkthrough,
 - **Update:** `pi update --extensions`
 - **Remove:** `pi remove git:github.com/shihabalratul/change-walkthrough`
 
-### Cursor and Grok Build
-
-Both read `~/.agents/skills`, so use the same commands as [OpenCode](#opencode). In Cursor's agent chat, type `/` and search for `change-walkthrough`, or just ask for a walkthrough.
-
 ### Gemini CLI
 
 ```bash
@@ -107,28 +102,63 @@ gemini skills install https://github.com/shihabalratul/change-walkthrough.git --
 
 Check it with `/skills list`. Gemini asks you before it uses a skill.
 
+- **Update:** remove it, then install it again
 - **Remove:** `gemini skills uninstall change-walkthrough`
 
-### GitHub Copilot CLI
+### Copy the skill from GitHub
 
-Copilot reads `~/.agents/skills`, so use the same commands as [OpenCode](#opencode). For one project, `.github/skills` works too. In an open session, run `/skills reload`.
+OpenCode, Cursor, Grok Build, Copilot CLI and DeepSeek Harness all read skills from `~/.agents/skills`. Download the repository once, then copy the skill there:
 
-### DeepSeek Harness
+```bash
+git clone --depth 1 https://github.com/shihabalratul/change-walkthrough.git ~/.change-walkthrough
+mkdir -p ~/.agents/skills
+cp -R ~/.change-walkthrough/skills/change-walkthrough ~/.agents/skills/
+```
 
-It reads `~/.agents/skills`, and `.agents/skills` or `.dsh/skills` in a project. Use the same commands as [OpenCode](#opencode). DeepSeek Harness is a developer preview, so these places may change.
+For one project only, copy it to `.agents/skills` in that project instead.
+
+- **Update:** `git -C ~/.change-walkthrough pull`, then run the `cp` line again
+- **Remove:** `rm -rf ~/.agents/skills/change-walkthrough ~/.change-walkthrough`
+
+On Windows, run this in PowerShell instead:
+
+```powershell
+git clone --depth 1 https://github.com/shihabalratul/change-walkthrough.git "$HOME\.change-walkthrough"
+New-Item -ItemType Directory -Force "$HOME\.agents\skills" | Out-Null
+Copy-Item -Recurse -Force "$HOME\.change-walkthrough\skills\change-walkthrough" "$HOME\.agents\skills\"
+```
+
+Then follow the note for your agent:
+
+#### OpenCode
+
+Restart OpenCode and ask for a walkthrough. In a project, `.opencode/skills` works too.
+
+#### Cursor and Grok Build
+
+In the agent chat, type `/` and search for `change-walkthrough`, or just ask for a walkthrough.
+
+#### GitHub Copilot CLI
+
+In an open session, run `/skills reload`. In a project, `.github/skills` works too.
+
+#### DeepSeek Harness
+
+In a project, `.dsh/skills` works too. DeepSeek Harness is a developer preview, so these places may change.
 
 ### Several agents at once
 
 This copies the skill to `~/.agents/skills` and `~/.claude/skills`, which covers Claude Code, Codex, OpenCode, Pi, Cursor, Gemini CLI, Copilot CLI and DeepSeek Harness:
 
 ```bash
-git clone https://github.com/shihabalratul/change-walkthrough.git
-cd change-walkthrough
-./install.sh             # for all your projects
-./install.sh ~/my-app    # or for one project
+git clone --depth 1 https://github.com/shihabalratul/change-walkthrough.git ~/.change-walkthrough
+~/.change-walkthrough/install.sh
 ```
 
-To update, run `git pull` and then `./install.sh` again. To remove it, delete the `change-walkthrough` folder from both places.
+For one project only, give its folder: `~/.change-walkthrough/install.sh ~/my-app`.
+
+- **Update:** `git -C ~/.change-walkthrough pull`, then run `install.sh` again
+- **Remove:** `rm -rf ~/.agents/skills/change-walkthrough ~/.claude/skills/change-walkthrough ~/.change-walkthrough`
 
 If you have Node.js 22.20 or later, the [skills](https://github.com/vercel-labs/skills) installer also works. It asks which agents you want:
 
@@ -136,21 +166,11 @@ If you have Node.js 22.20 or later, the [skills](https://github.com/vercel-labs/
 npx skills add shihabalratul/change-walkthrough
 ```
 
-### Windows
-
-The plugin commands for Claude Code, Codex, Pi and Gemini CLI are the same. For the others, run this in PowerShell:
-
-```powershell
-git clone https://github.com/shihabalratul/change-walkthrough.git
-New-Item -ItemType Directory -Force "$HOME\.agents\skills" | Out-Null
-Copy-Item -Recurse -Force change-walkthrough\skills\change-walkthrough "$HOME\.agents\skills\"
-```
-
 ### Any other agent
 
-If it supports `SKILL.md`, copy `skills/change-walkthrough` to where it looks for skills. If not, clone this repository and tell your agent:
+If it supports `SKILL.md`, [copy the skill](#copy-the-skill-from-github) to where it looks for skills. If not, clone this repository and tell your agent:
 
-> Read `<path to the clone>/skills/change-walkthrough/SKILL.md` and follow it.
+> Read `~/.change-walkthrough/skills/change-walkthrough/SKILL.md` and follow it.
 
 ## Use
 
