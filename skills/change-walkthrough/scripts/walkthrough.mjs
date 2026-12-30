@@ -9,11 +9,14 @@ import { Stop, makePage, readChange } from "./lib.mjs";
 
 const USAGE = `Usage, from inside the project:
   node walkthrough.mjs diff [--base <ref>]
-  node walkthrough.mjs serve <spec.json> [--base <ref>]
+  node walkthrough.mjs serve <spec.json> [--base <ref>] [--no-open]
   node walkthrough.mjs wait <spec.json> [--seconds <n>]
   node walkthrough.mjs done <spec.json> <request number> "<what you changed>"
   node walkthrough.mjs stop <spec.json>
-  node walkthrough.mjs build <spec.json> -o <page.html> [--base <ref>]`;
+  node walkthrough.mjs build <spec.json> -o <page.html> [--base <ref>]
+
+For a person, in their own terminal:
+  node walkthrough.mjs link <spec.json>`;
 // Longest block the diff command prints in full, to keep an agent's reading short.
 const MAX_BLOCK = 60;
 
@@ -24,7 +27,8 @@ function options(argv) {
     if (a === "--base" || a === "--seconds" || a === "-o" || a === "--out") {
       if (!argv[i + 1]) throw new Stop(`${a} needs a value.`);
       o[{ "--base": "base", "--seconds": "seconds" }[a] || "out"] = argv[++i];
-    } else if (a.startsWith("-")) throw new Stop(`Unknown option ${a}.\n${USAGE}`);
+    } else if (a === "--no-open") o.noOpen = true;
+    else if (a.startsWith("-")) throw new Stop(`Unknown option ${a}.\n${USAGE}`);
     else o.rest.push(a);
   }
   return o;
@@ -84,6 +88,19 @@ function ask(spec, what, body, seconds = 130) {
   });
 }
 
+// Opens the page in the user's browser. Resolves to false if that did not work.
+function openBrowser(url) {
+  if (process.platform === "linux" && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) return Promise.resolve(false);
+  const [cmd, ...args] = { darwin: ["open"], win32: ["rundll32", "url.dll,FileProtocolHandler"] }[process.platform] || ["xdg-open"];
+  return new Promise((done) => {
+    const p = spawn(cmd, [...args, url], { detached: true, stdio: "ignore", windowsHide: true });
+    // Some openers keep running for as long as the browser does.
+    const t = setTimeout(() => done(true), 5000);
+    p.on("error", () => { clearTimeout(t); done(false); }).on("exit", (code) => { clearTimeout(t); done(code === 0); });
+    p.unref();
+  });
+}
+
 async function start(o) {
   const spec = specOf(o), file = stateOf(spec);
   const change = readChange(o.base);
@@ -98,7 +115,17 @@ async function start(o) {
     await pause(100);
     if (!existsSync(file)) throw new Stop("The page could not start. Use the build command instead.");
   }
-  console.log(`Page: ${JSON.parse(readFileSync(file, "utf8")).url}\nNow run the wait command to get the user's requests.`);
+  // The address lets whoever has it commit, so it goes to the browser and is never printed here, where an agent would read it.
+  const opened = !o.noOpen && await openBrowser(JSON.parse(readFileSync(file, "utf8")).url);
+  console.log(opened ? "The page is open in the user's browser." : `The page is ready, but a browser did not open. Ask the user to run this in their own terminal and open the link it gives:\n  node "${fileURLToPath(import.meta.url)}" link "${spec}"`);
+  console.log("Now run the wait command to get the user's requests.");
+}
+
+function showLink(o) {
+  const file = stateOf(specOf(o));
+  if (!process.stdout.isTTY) throw new Stop("This link lets whoever has it commit, so it is only shown to a person. Ask the user to run this command in their own terminal.");
+  if (!existsSync(file)) throw new Stop("The page is not running. Start it with the serve command.");
+  console.log(JSON.parse(readFileSync(file, "utf8")).url);
 }
 
 async function wait(o) {
@@ -117,6 +144,7 @@ try {
   if (command === "diff") showDiff(o);
   else if (command === "build") build(o);
   else if (command === "serve") await start(o);
+  else if (command === "link") showLink(o);
   else if (command === "wait") await wait(o);
   else if (command === "done") {
     const r = await ask(specOf(o), "done", { id: Number(o.rest[1]), note: o.rest[2] });

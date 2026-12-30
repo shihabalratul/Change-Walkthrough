@@ -12,7 +12,9 @@ let repo, tmp, url;
 const put = (f, s) => { mkdirSync(path.dirname(path.join(repo, f)), { recursive: true }); writeFileSync(path.join(repo, f), s); };
 const git = (...a) => execFileSync("git", a, { cwd: repo, encoding: "utf8" });
 const spec = () => path.join(tmp, "spec.json");
-const go = (...a) => new Promise((r) => execFile(process.execPath, [tool, ...a], { cwd: repo }, (e, out, err) => r({ code: e?.code || 0, out, err })));
+const run = (env, ...a) => new Promise((r) => execFile(process.execPath, [tool, ...a], { cwd: repo, env: { ...process.env, ...env } }, (e, out, err) => r({ code: e?.code || 0, out, err })));
+const go = (...a) => run({}, ...a);
+const link = () => JSON.parse(readFileSync(path.join(tmp, ".walkthrough-server.json"), "utf8")).url;
 const call = (what, body, headers = { origin: new URL(url).origin }, base = url) => new Promise((r, no) => {
   const q = http.request(base + what, { method: body ? "POST" : "GET", headers, agent: false }, (res) => { let s = ""; res.on("data", (c) => (s += c)).on("end", () => { let json; try { json = JSON.parse(s); } catch {} r({ code: res.statusCode, text: s, json }); }); });
   q.on("error", no).end(body && JSON.stringify(body));
@@ -20,7 +22,7 @@ const call = (what, body, headers = { origin: new URL(url).origin }, base = url)
 const state = async () => (await call("state")).json;
 const press = async (step, message = "msg") => (await call("commit", { step, message, stamp: (await state()).stamp })).json;
 const write = (...steps) => writeFileSync(spec(), JSON.stringify({ title: "All of it", steps: steps.map((changes, i) => ({ name: `S${i}`, heading: `Step ${i}`, text: "Text.", changes: changes.map(([file, block]) => ({ file, block, title: "t", how: "h" })) })) }));
-const serve = async () => { const r = await go("serve", spec()); assert.equal(r.code, 0, r.err); url = r.out.match(/Page: (\S+)/)[1]; };
+const serve = async () => { const r = await go("serve", spec(), "--no-open"); assert.equal(r.code, 0, r.err); url = link(); return r; };
 
 beforeEach(() => {
   repo = mkdtempSync(path.join(os.tmpdir(), "wt-"));
@@ -150,4 +152,47 @@ test("starts once and stops cleanly", async () => {
   assert.equal((await go("stop", spec())).code, 0);
   for (let i = 0; i < 30 && existsSync(path.join(tmp, ".walkthrough-server.json")); i++) await new Promise((r) => setTimeout(r, 50));
   assert.match((await go("wait", spec())).err, /not running/);
+});
+
+// The private link lets its holder commit, so the agent must never be shown it.
+const secret = () => new URL(link()).pathname.split("/")[1];
+
+test("opens the page in the browser without showing the agent its private link", { skip: process.platform !== "linux" }, async () => {
+  const bin = path.join(tmp, ".bin"), seen = path.join(tmp, ".seen");
+  mkdirSync(bin);
+  writeFileSync(path.join(bin, "xdg-open"), `#!/bin/sh\nprintf %s "$1" > "${seen}"\n`);
+  chmodSync(path.join(bin, "xdg-open"), 0o755);
+  put("a.js", "1\n");
+  write([["a.js", 1]]);
+  const r = await run({ PATH: `${bin}:${process.env.PATH}`, DISPLAY: ":0" }, "serve", spec());
+  assert.equal(r.code, 0, r.err);
+  assert.equal(readFileSync(seen, "utf8"), link());
+  assert.match(r.out, /open in the user's browser/);
+  assert.ok(!(r.out + r.err).includes(secret()));
+});
+
+test("says how the user can open the page when no browser opens", { skip: process.platform !== "linux" }, async () => {
+  const bin = path.join(tmp, ".bin");
+  mkdirSync(bin);
+  writeFileSync(path.join(bin, "xdg-open"), "#!/bin/sh\nexit 3\n");
+  chmodSync(path.join(bin, "xdg-open"), 0o755);
+  put("a.js", "1\n");
+  write([["a.js", 1]]);
+  for (const env of [{ DISPLAY: ":0" }, { DISPLAY: "", WAYLAND_DISPLAY: "" }]) {
+    const r = await run({ PATH: `${bin}:${process.env.PATH}`, ...env }, "serve", spec());
+    assert.equal(r.code, 0, r.err);
+    assert.match(r.out, /did not open[\s\S]*walkthrough\.mjs" link "/);
+    assert.ok(!(r.out + r.err).includes(secret()));
+  }
+});
+
+test("shows the private link only in a person's own terminal", async () => {
+  put("a.js", "1\n");
+  write([["a.js", 1]]);
+  const started = await serve();
+  assert.ok(!(started.out + started.err).includes(secret()));
+  const r = await go("link", spec());
+  assert.equal(r.code, 1);
+  assert.match(r.err, /own terminal/);
+  assert.ok(!(r.out + r.err).includes(secret()));
 });

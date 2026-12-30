@@ -1,7 +1,7 @@
 {
   "name": "change-walkthrough",
   "displayName": "Change walkthrough",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Turns a code change into one simple page you can click through: a before and after demo, the real code with a short why and how, and buttons to commit or ask for changes.",
   "author": { "name": "Shihab Al Ratul", "url": "https://github.com/shihabalratul" },
   "homepage": "https://github.com/shihabalratul/change-walkthrough",

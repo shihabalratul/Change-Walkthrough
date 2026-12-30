@@ -34,6 +34,23 @@ Everything installs straight from this GitHub repository. It is not in the Claud
 
 You need Git and Node.js 18 or later. There is nothing else to install.
 
+### Quickest way
+
+If you have Node.js 22.20 or later, this works for almost every agent:
+
+```bash
+npx skills add shihabalratul/change-walkthrough
+```
+
+It uses the [skills.sh](https://www.skills.sh/shihabalratul/change-walkthrough) installer. Choose **Global** to have the skill in all your projects, then pick your agents. Start a new session afterwards.
+
+- **Update:** `npx skills update change-walkthrough -g`
+- **Remove:** `npx skills remove change-walkthrough -g`
+
+For Codex, also read [how to let the page run](#codex).
+
+### Other ways
+
 | Agent | Install from GitHub |
 | --- | --- |
 | [Claude Code](#claude-code) | In the desktop app, add this repository on the **Plugins** page. In a terminal, one command |
@@ -181,12 +198,6 @@ For one project only, give its folder: `~/.change-walkthrough/install.sh ~/my-ap
 - **Update:** `git -C ~/.change-walkthrough pull`, then run `install.sh` again
 - **Remove:** `rm -rf ~/.agents/skills/change-walkthrough ~/.claude/skills/change-walkthrough ~/.change-walkthrough`
 
-If you have Node.js 22.20 or later, the [skills](https://github.com/vercel-labs/skills) installer also works. It asks which agents you want:
-
-```bash
-npx skills add shihabalratul/change-walkthrough
-```
-
 ### Any other agent
 
 If it supports `SKILL.md`, [copy the skill](#copy-the-skill-from-github) to where it looks for skills. If not, clone this repository and tell your agent:
@@ -205,7 +216,7 @@ The page contains your source code, so share it with care. Files that often hold
 
 ## How the buttons work
 
-A small helper runs on your computer while the page is open. Only your computer can reach it, and only with the page's private link. It stops by itself after two hours without use.
+A small helper runs on your computer while the page is open. Only your computer can reach it, and only with the page's private link. The helper opens that link in your browser and does not show it to your agent. It stops by itself after two hours without use.
 
 - A commit is an ordinary git commit in your name. It is made only when you press the button, and nothing is pushed.
 - A step's commit holds only that step's lines. Your files and anything you staged stay as they are.
@@ -217,6 +228,7 @@ A small helper runs on your computer while the page is open. Only your computer 
 | --- | --- |
 | The agent does not use the skill | Restart it, then name the skill: "Use the change-walkthrough skill" |
 | "The page could not start" | A sandbox is probably blocking it. Let the agent run the walkthrough commands outside it, as described for [Codex](#codex) |
+| The page does not open | The agent gives you a command to run in your own terminal. It prints the page's link, so do not paste that link into the chat |
 | The page has no commit buttons | It is the plain file version. Ask the agent to run the walkthrough's `serve` command |
 | "The page lost its connection" | The helper stopped. Ask the agent to start the page again |
 | "Cannot tell which branch this work started from" | Tell the agent what to compare with, such as `main` or `HEAD~3` |
