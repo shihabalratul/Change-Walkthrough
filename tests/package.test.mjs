@@ -20,3 +20,9 @@ test("every local file the README and manifests point to exists", () => {
   const ui = json("plugin.json").extensions["com.openai"].interface;
   for (const f of [...links, ui.logo, ui.composerIcon, json(".claude-plugin/plugin.json").icon, ...json("package.json").pi.skills]) assert.ok(existsSync(path.join(root, f)), f);
 });
+
+test("the OpenAI listing fits the directory's limits", () => {
+  const ui = json("plugin.json").extensions["com.openai"].interface;
+  for (const [key, max] of Object.entries({ displayName: 30, shortDescription: 30, longDescription: 4000, developerName: 80 })) assert.ok(ui[key]?.length > 0 && ui[key].length <= max, key);
+  for (const p of ui.defaultPrompt) assert.ok(p.length <= 128, p);
+});

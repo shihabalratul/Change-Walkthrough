@@ -13,9 +13,10 @@
       "requires_local_executor": true,
       "interface": {
         "displayName": "Change walkthrough",
-        "shortDescription": "Review a code change step by step, then commit it or ask for changes",
+        "shortDescription": "Walk through any code change",
+        "longDescription": "Turns a code change into one simple page you can click through, for anyone who wants to understand what changed without reading a raw diff. Each step shows what is different now, a before and after of the UI, and the lines of code with a short why and how. Problems the change caused are listed in plain words. From the page you can commit one step, commit everything, or type a change you want made. It works on a git project on your own computer and needs Git and Node.js 18 or later. The commit and change buttons need a small helper that only your computer can reach, so you may be asked to let it run outside the sandbox. Without it you get the same page as a plain file.",
         "developerName": "Shihab Al Ratul",
-        "category": "Productivity",
+        "category": "Developer Tools",
         "capabilities": ["Read", "Write"],
         "websiteURL": "https://github.com/shihabalratul/change-walkthrough",
         "defaultPrompt": ["Walk me through the changes on this branch."],
