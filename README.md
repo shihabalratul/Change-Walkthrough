@@ -99,7 +99,7 @@ Start a new session. The desktop app's local sessions on the same computer will 
 
 #### Use it
 
-Ask for a walkthrough, or run `/change-walkthrough:change-walkthrough`.
+It runs by itself after Claude changes your code. You can also ask for a walkthrough, or run `/change-walkthrough:change-walkthrough`.
 
 ### Codex
 
@@ -110,7 +110,7 @@ codex plugin marketplace add shihabalratul/change-walkthrough
 codex plugin add change-walkthrough@change-walkthrough
 ```
 
-Restart Codex, or the desktop app. Then type `$`, pick the change walkthrough skill, and say what to walk through. Name the skill like this rather than waiting for Codex to choose it: from version 0.176 Codex sees only the names of skills, not what they do.
+Restart Codex, or the desktop app. Then type `$`, pick the change walkthrough skill, and say what to walk through. From version 0.176 Codex sees only the names of skills, not what they do, so to have it run after every change, [add one line to your Codex instructions](#make-sure-it-runs-every-time).
 
 **Let the page run outside the sandbox.** By default Codex's sandbox does not let a program open a port, even one only your computer can reach. The page needs one for its commit and change buttons. Add this to your request, and approve when Codex asks:
 
@@ -206,11 +206,30 @@ If it supports `SKILL.md`, [copy the skill](#copy-the-skill-from-github) to wher
 
 ## Use
 
-Ask your agent, in your project:
+You do not have to ask. When your agent finishes a change in a git project, it opens a page for the work you have not committed yet. If you ask for more while that page is open, the same page is updated.
+
+You can also ask for one yourself:
 
 > Walk me through the changes on this branch.
 
 It compares your files with the point where the branch left the main branch, and includes work you have not committed yet. To narrow it down, say so: "Walk me through only my uncommitted changes."
+
+### Make sure it runs every time
+
+Your agent decides when to use a skill, so it can still miss one. To make it a firm rule, add this line to the file your agent reads at the start of every session:
+
+> After every code change you make in a git project, use the change-walkthrough skill before you say you are done.
+
+| Agent | File for all your projects |
+| --- | --- |
+| Claude Code | `~/.claude/CLAUDE.md` |
+| Codex | `~/.codex/AGENTS.md` |
+| OpenCode | `~/.config/opencode/AGENTS.md` |
+| Gemini CLI | `~/.gemini/GEMINI.md` |
+
+**Codex needs this line** from version 0.176, because it no longer sees what a skill is for, only its name. For one project only, put the line in `AGENTS.md` or `CLAUDE.md` in that project.
+
+Each page uses some extra time and tokens. To get one only when you ask, write this instead: "Use the change-walkthrough skill only when I ask for it."
 
 The page contains your source code, so share it with care. Files that often hold secrets, such as `.env`, are left out of the page and of its commits.
 
@@ -226,7 +245,7 @@ A small helper runs on your computer while the page is open. Only your computer 
 
 | What you see | What to do |
 | --- | --- |
-| The agent does not use the skill | Restart it, then name the skill: "Use the change-walkthrough skill" |
+| The agent does not use the skill | Update the skill and start a new session. If it still waits to be asked, [make it a rule](#make-sure-it-runs-every-time) |
 | "The page could not start" | A sandbox is probably blocking it. Let the agent run the walkthrough commands outside it, as described for [Codex](#codex) |
 | The page does not open | The agent gives you a command to run in your own terminal. It prints the page's link, so do not paste that link into the chat |
 | The page has no commit buttons | It is the plain file version. Ask the agent to run the walkthrough's `serve` command |

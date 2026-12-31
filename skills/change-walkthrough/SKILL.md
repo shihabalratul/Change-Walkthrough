@@ -1,6 +1,6 @@
 ---
 name: change-walkthrough
-description: Builds one simple HTML page that walks a person through a code change, step by step, with a before and after demo of the UI and the real code beside a short why and how. Use when the user asks to review, explain, understand or walk through changes, a diff, a branch or a pull request, especially UI changes, or asks what the agent just changed.
+description: Use after every code change you make in a git project, however small, before you tell the user it is done, even when they did not ask for a walkthrough. Also use when the user asks to review, explain, understand or walk through changes, a diff, a branch or a pull request, or asks what the agent just changed. Builds one simple HTML page that shows the change step by step, with a before and after of the UI and the real code beside a short why and how.
 license: MIT
 compatibility: Needs git and Node.js 18 or later.
 ---
@@ -10,6 +10,15 @@ compatibility: Needs git and Node.js 18 or later.
 Make a page that lets a person understand a change without reading a raw diff. They see one thing at a time: a step, then its demo or its code.
 
 You need `git` and Node.js 18 or later. Nothing to install. Paths below are relative to this folder. Run the commands from inside the project being reviewed.
+
+## After a change you just made
+
+Do this once, when the whole request is finished and checked, not after each edit. If the project does not use git, or no file changed, skip it.
+
+- Compare with `--base HEAD` in every command that takes it, so the page shows only the uncommitted work. If you already committed the work because the user asked, use the commit before it.
+- If a page from earlier in this conversation is still running and nothing was committed since it opened, keep it. Add the new work to the same `spec.json`. The page updates by itself, so do not run `serve` or `done`. Tell the user the open page is up to date. If something was committed, `stop` that page and start a new one.
+- For a small change, one step is enough.
+- A change the user asked for on the page belongs to that page. Follow step 6 for it.
 
 ## 1. Read the change
 

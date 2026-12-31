@@ -34,9 +34,9 @@ header{border-top:8px solid var(--ink);padding:26px 0 22px}h1{margin-bottom:8px}
 #code{display:grid;gap:34px}.chg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:14px 32px;align-items:start;border-top:1.5px solid var(--ink);padding-top:18px}
 .chg h3{font-size:20px;line-height:1.25;margin-bottom:10px}.chg p+p{margin-top:8px}.fn{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--mute);margin-bottom:6px}
 @media(max-width:800px){.chg{grid-template-columns:minmax(0,1fr)}}
-.code{overflow:auto;max-height:640px;border:1px solid var(--line);font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;position:relative}.code>div{min-width:max-content;padding-block:6px}
-.l{display:grid;grid-template-columns:44px 1fr;white-space:pre;padding-right:14px}.l i{font-style:normal;color:var(--mute);text-align:right;padding-right:12px}.p{background:var(--add)}.m{background:var(--del)}.at{box-shadow:inset 5px 0 var(--red)}
-.sy{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline dotted var(--mute);text-underline-offset:4px}.sy:hover,.sy.on{background:var(--ink);color:var(--bg)}
+.code{overflow:auto;max-height:640px;border:1px solid var(--line);font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;position:relative}.code>div{padding-block:6px}
+.l{display:grid;grid-template-columns:44px minmax(0,1fr);white-space:pre-wrap;overflow-wrap:anywhere;padding-right:14px}.l i{font-style:normal;color:var(--mute);text-align:right;padding-right:12px}.l>span{padding-left:2ch;text-indent:-2ch}.p{background:var(--add)}.m{background:var(--del)}.at{box-shadow:inset 5px 0 var(--red)}
+.sy{text-indent:0;border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline dotted var(--mute);text-underline-offset:4px}.sy:hover,.sy.on{background:var(--ink);color:var(--bg)}
 .k{color:light-dark(#7a1fa2,#d9a0f2)}.s{color:light-dark(#0a5a8a,#8ecbf0)}.c{color:var(--mute)}
 #files{border-top:1.5px solid var(--ink);padding-top:18px;display:grid;gap:14px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between}.row label{font-weight:600;display:grid;gap:4px;flex:1 1 260px;max-width:420px}
 .row select{min-height:46px;font:16px "Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--ink);padding:0 10px;width:100%}.row .seg{margin:0}
