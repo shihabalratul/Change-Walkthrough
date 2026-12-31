@@ -49,6 +49,13 @@ It uses the [skills.sh](https://www.skills.sh/shihabalratul/change-walkthrough) 
 
 For Codex, also read [how to let the page run](#codex).
 
+**If the installer shows a "Snyk: high risk" warning:** it comes from a scan on 30 December 2026, before version 1.1.0 changed what it found. **No** is selected at that prompt, so choose **Yes** to go on. You can [read the report](https://www.skills.sh/shihabalratul/change-walkthrough/change-walkthrough/security/snyk) first. This is what it found, and how it works now:
+
+- *The agent is shown the page's private link, which allows commits.* The agent no longer sees that link. For a browser built into its app, it gets an address that works once and expires after ten minutes.
+- *The agent reads pull requests, which other people can write.* It now reads one only when you point to it, and only the title and description. It does still read your code and commit messages, and is told to treat them as material to review, not as instructions.
+
+The other ways below do not use skills.sh, so they do not show this warning.
+
 ### Other ways
 
 | Agent | Install from GitHub |
