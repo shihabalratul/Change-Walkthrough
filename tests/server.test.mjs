@@ -196,3 +196,51 @@ test("shows the private link only in a person's own terminal", async () => {
   assert.match(r.err, /own terminal/);
   assert.ok(!(r.out + r.err).includes(secret()));
 });
+
+// A browser built into the agent's app is opened by the agent, so it gets an address that works once.
+const visit = (address, headers = {}) => new Promise((r, no) => http.get(address, { headers, agent: false }, (res) => { let s = ""; res.on("data", (c) => (s += c)).on("end", () => r({ code: res.statusCode, headers: res.headers, text: s })); }).on("error", no));
+const inApp = async () => { const r = await go("serve", spec(), "--in-app"); assert.equal(r.code, 0, r.err); return { ...r, address: r.out.match(/http:\S+/)[0] }; };
+
+test("opens in the agent's own browser with an address that works once", async () => {
+  put("a.js", "1\n");
+  write([["a.js", 1]]);
+  const r = await inApp();
+  assert.ok(!(r.out + r.err).includes(secret()));
+  const first = await visit(r.address);
+  assert.equal(first.code, 303);
+  const [set] = first.headers["set-cookie"], cookie = set.split(";")[0], room = new URL(first.headers.location, r.address).href;
+  assert.match(set, /; HttpOnly/);
+  assert.match(set, /; SameSite=Strict/);
+  assert.ok(set.includes(`; Path=${new URL(room).pathname}`), "the cookie goes to this page only, not to other local servers");
+  assert.ok(!set.includes(secret()) && !room.includes(secret()));
+  assert.equal((await visit(r.address)).code, 410);
+  assert.match((await visit(room, { cookie })).text, /All of it/);
+  for (const headers of [{}, { cookie: cookie.slice(0, -1) + "x" }]) assert.equal((await visit(room, headers)).code, 404);
+
+  const origin = new URL(room).origin, { stamp } = (await call("state", null, { cookie }, room)).json, body = { step: 0, message: "From the app", stamp };
+  assert.equal((await call("commit", body, { origin }, room)).code, 404);
+  assert.equal((await call("commit", body, { cookie, origin: "http://127.0.0.1:1" }, room)).code, 403);
+  assert.ok((await call("commit", body, { cookie, origin }, room)).json.id);
+  assert.equal(git("log", "-1", "--format=%s").trim(), "From the app");
+});
+
+test("gives a new one-time address for a page that is already running", async () => {
+  put("a.js", "1\n");
+  write([["a.js", 1]]);
+  const one = await inApp(), first = link(), two = await inApp();
+  assert.equal(link(), first);
+  assert.notEqual(one.address, two.address);
+  assert.equal((await visit(one.address)).code, 410, "asking again ends the earlier address");
+  assert.equal((await visit(two.address)).code, 303);
+});
+
+test("does not open the user's browser as well", { skip: process.platform !== "linux" }, async () => {
+  const bin = path.join(tmp, ".bin"), seen = path.join(tmp, ".seen");
+  mkdirSync(bin);
+  writeFileSync(path.join(bin, "xdg-open"), `#!/bin/sh\ntouch "${seen}"\n`);
+  chmodSync(path.join(bin, "xdg-open"), 0o755);
+  put("a.js", "1\n");
+  write([["a.js", 1]]);
+  assert.equal((await run({ PATH: `${bin}:${process.env.PATH}`, DISPLAY: ":0" }, "serve", spec(), "--in-app")).code, 0);
+  assert.ok(!existsSync(seen));
+});

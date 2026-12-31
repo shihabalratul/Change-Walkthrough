@@ -235,7 +235,7 @@ The page contains your source code, so share it with care. Files that often hold
 
 ## How the buttons work
 
-A small helper runs on your computer while the page is open. Only your computer can reach it, and only with the page's private link. The helper opens that link in your browser and does not show it to your agent. It stops by itself after two hours without use.
+A small helper runs on your computer while the page is open. Only your computer can reach it, and only with the page's private link. If your agent's app has a browser built in, such as the Claude desktop app, the page opens there. If not, it opens in your own browser. Your agent never sees the private link: for a built-in browser it gets an address that works only once. It stops by itself after two hours without use.
 
 - A commit is an ordinary git commit in your name. It is made only when you press the button, and nothing is pushed.
 - A step's commit holds only that step's lines. Your files and anything you staged stay as they are.
@@ -248,6 +248,8 @@ A small helper runs on your computer while the page is open. Only your computer 
 | The agent does not use the skill | Update the skill and start a new session. If it still waits to be asked, [make it a rule](#make-sure-it-runs-every-time) |
 | "The page could not start" | A sandbox is probably blocking it. Let the agent run the walkthrough commands outside it, as described for [Codex](#codex) |
 | The page does not open | The agent gives you a command to run in your own terminal. It prints the page's link, so do not paste that link into the chat |
+| "This address was already used or is too old" | Ask the agent to open the page again |
+| The page opens in your own browser, not in the app | The agent found no browser in the app. If there is one, tell it: "open the walkthrough in the built-in browser" |
 | The page has no commit buttons | It is the plain file version. Ask the agent to run the walkthrough's `serve` command |
 | "The page lost its connection" | The helper stopped. Ask the agent to start the page again |
 | "Cannot tell which branch this work started from" | Tell the agent what to compare with, such as `main` or `HEAD~3` |

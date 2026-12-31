@@ -9,7 +9,7 @@ import { Stop, makePage, readChange } from "./lib.mjs";
 
 const USAGE = `Usage, from inside the project:
   node walkthrough.mjs diff [--base <ref>]
-  node walkthrough.mjs serve <spec.json> [--base <ref>] [--no-open]
+  node walkthrough.mjs serve <spec.json> [--base <ref>] [--in-app | --no-open]
   node walkthrough.mjs wait <spec.json> [--seconds <n>]
   node walkthrough.mjs done <spec.json> <request number> "<what you changed>"
   node walkthrough.mjs stop <spec.json>
@@ -28,6 +28,7 @@ function options(argv) {
       if (!argv[i + 1]) throw new Stop(`${a} needs a value.`);
       o[{ "--base": "base", "--seconds": "seconds" }[a] || "out"] = argv[++i];
     } else if (a === "--no-open") o.noOpen = true;
+    else if (a === "--in-app") o.inApp = true;
     else if (a.startsWith("-")) throw new Stop(`Unknown option ${a}.\n${USAGE}`);
     else o.rest.push(a);
   }
@@ -114,6 +115,12 @@ async function start(o) {
     for (let i = 0; i < 100 && !existsSync(file); i++) await pause(100);
     await pause(100);
     if (!existsSync(file)) throw new Stop("The page could not start. Use the build command instead.");
+  }
+  if (o.inApp) {
+    const { address } = await ask(spec, "invite", {}, 10) || {};
+    if (!address) throw new Stop("The page did not answer. Run the serve command again.");
+    console.log(`The page is ready. Open this address now in the browser built into your app:\n  ${address}\nIt works once. To open the page again, or if it did not open, run this command again. If you cannot open it there, run it without --in-app to use the user's own browser.`);
+    return console.log("When it is open, run the wait command to get the user's requests.");
   }
   // The address lets whoever has it commit, so it goes to the browser and is never printed here, where an agent would read it.
   const opened = !o.noOpen && await openBrowser(JSON.parse(readFileSync(file, "utf8")).url);

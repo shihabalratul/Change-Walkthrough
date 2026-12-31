@@ -8,6 +8,8 @@ import path from "node:path";
 import { SECRET, Stop, makePage, quiet, readChange, run } from "./lib.mjs";
 
 const IDLE = 2 * 60 * 60 * 1000;
+// How long a one-time address for the agent's own browser can wait to be opened.
+const INVITE = 10 * 60 * 1000;
 const sha1 = (s) => createHash("sha1").update(s).digest("hex");
 
 // Where each block sits in the current file: after line lo, before line hi.
@@ -86,6 +88,10 @@ export function commit(root, head, picks, message) {
 export function serve(spec, base, stateFile) {
   const root = quiet(["rev-parse", "--show-toplevel"], process.cwd()), dir = path.dirname(spec);
   const token = randomBytes(24).toString("hex"), requests = [], commits = {};
+  // A browser the agent opens gets in with a one-time address, then a cookie that only that browser holds.
+  // The cookie is limited to the room's path, because browsers send cookies to every port on this computer.
+  const room = `page-${randomBytes(6).toString("hex")}`, pass = randomBytes(24).toString("hex");
+  let invite = null;
   let cache = {}, waiting = null, finished = false, used = Date.now(), origin = "";
 
   const files = (r, w) => {
@@ -163,14 +169,27 @@ export function serve(spec, base, stateFile) {
       r.note = String(note || "");
       return { warnings: v.page.warnings };
     },
+    invite() {
+      invite = { code: randomBytes(24).toString("hex"), until: Date.now() + INVITE };
+      return { address: `${origin}/open/${invite.code}` };
+    },
     stop() { setTimeout(() => close(), 50); return {}; },
   };
   const server = http.createServer((req, res) => {
     const send = (code, type, body) => { if (!res.writableEnded) res.writeHead(code, { "Content-Type": type, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "frame-ancestors 'none'" }).end(body); };
     res.json = (body, code = 200) => send(code, "application/json", JSON.stringify(body));
     const [, key, what = "", more] = (req.url || "").split("/");
-    // Host stops other sites that point their name at this computer. The key stops everyone without the link.
-    if (`http://${req.headers.host}` !== origin || key !== token || more !== undefined) return send(404, "text/plain", "Not found");
+    // Host stops other sites that point their name at this computer. The key, or the cookie, stops everyone else.
+    if (`http://${req.headers.host}` !== origin || more !== undefined) return send(404, "text/plain", "Not found");
+    if (key === "open" && req.method === "GET") {
+      if (!invite || what !== invite.code || Date.now() > invite.until) return send(410, "text/plain", "This address was already used or is too old. Ask your agent to open the page again.");
+      invite = null;
+      res.setHeader("Set-Cookie", `walkthrough=${pass}; Path=/${room}/; HttpOnly; SameSite=Strict`);
+      res.setHeader("Location", `/${room}/`);
+      return send(303, "text/plain", "");
+    }
+    const known = key === room && (req.headers.cookie || "").split("; ").includes(`walkthrough=${pass}`);
+    if (key !== token && !known) return send(404, "text/plain", "Not found");
     used = Date.now();
     const guard = (fn) => { try { fn(); } catch (e) { if (!(e instanceof Stop)) console.error(e); res.json({ error: e.message }, 409); } };
     if (req.method === "GET" && what === "") return guard(() => {

@@ -68,17 +68,31 @@ Write for someone who has not seen the code:
 
 ## 5. Open the page
 
+Pick the browser first. Look at your tools, including ones you still have to load, for a browser that is part of the app the user is talking to you in, such as the Browser pane in the Claude desktop app.
+
+**If there is one, open the page there:**
+
+```bash
+node <this-folder>/scripts/walkthrough.mjs serve <temp-folder>/spec.json --in-app
+```
+
+It prints an address that works once. Open it in that browser straight away, and bring the browser into view if it is hidden. If it does not open, run the command again for a new address.
+
+**If there is none, or it cannot open the page, use the user's own browser:**
+
 ```bash
 node <this-folder>/scripts/walkthrough.mjs serve <temp-folder>/spec.json
 ```
 
-Pass the same `--base` as in step 1. Fix every error it reports and shorten any text it warns about. It starts a small helper that only this computer can reach, opens the page in the user's browser and returns.
+This opens the page by itself. If it says the browser did not open, give the user the command it prints, to run in their own terminal. Tools that control the user's own browser, such as Claude in Chrome, and browsers the user cannot see, such as Playwright, do not count as built in.
 
-The page's address lets whoever has it commit, so the helper keeps it from you. Do not look for it in the helper's files. If the browser did not open, give the user the command it prints, to run in their own terminal.
+Either way, pass the same `--base` as in step 1. Fix every error it reports and shorten any text it warns about. It starts a small helper that only this computer can reach.
+
+The page's private link lets whoever has it commit, so the helper keeps it from you. Do not look for it in the helper's files.
 
 Tell the user the page is open. Say in one or two sentences what changed, and name the most serious problem if there is one.
 
-On the page the user can commit one step, commit everything, or type a change they want. Commits are theirs to make: never commit for them, and never call the page's commit address yourself.
+On the page the user can commit one step, commit everything, or type a change they want. Commits are theirs to make: never commit for them, never press the page's buttons, and never call its commit address yourself.
 
 If the helper cannot run, for example in a remote or locked-down session, make a plain file instead: `walkthrough.mjs build <temp-folder>/spec.json -o <temp-folder>/walkthrough.html`. It has no commit buttons, and its change button copies the request for the user to paste. The page holds source code, so do not put it anywhere public.
 
